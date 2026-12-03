@@ -1,0 +1,80 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b6e63"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><title>数学Ⅱ 学習ポータル</title>
+<style>
+:root{--bg:#f5f6f2;--panel:#ffffff;--fg:#1f2a28;--mute:#62716d;--line:#d8dfdb;--accent:#0b6e63;--accent-fg:#ffffff;--soft:#e4f1ee;--font:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111816;--panel:#18221f;--fg:#e8efed;--mute:#97a8a3;--line:#2c3b37;--accent:#3ed0b8;--accent-fg:#0b1a17;--soft:#1b2d29;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111816;--panel:#18221f;--fg:#e8efed;--mute:#97a8a3;--line:#2c3b37;--accent:#3ed0b8;--accent-fg:#0b1a17;--soft:#1b2d29;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.7;padding-block:28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:960px;margin:0 auto;display:grid;gap:20px}
+h1{font-size:1.7rem;margin:0;text-wrap:balance}
+header p{margin:4px 0 0;color:var(--mute)}
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:999px;padding:4px 14px}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);font-weight:600}
+.chip:focus-visible,a.card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h2{font-size:.8rem;letter-spacing:.08em;color:var(--mute);margin:0 0 10px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{display:flex;flex-direction:column;gap:6px;min-width:0;text-decoration:none;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+a.card:hover{border-color:var(--accent)}
+.card h3{margin:0;font-size:1.1rem}
+.card p{margin:0;color:var(--mute);font-size:.92rem}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.tag{font-size:.78rem;border-radius:4px;padding:0 8px;background:var(--soft);color:var(--accent)}
+.tag.kind{background:none;border:1px solid var(--line);color:var(--mute)}
+.card.soon{border-style:dashed;opacity:.75}
+.open{font-weight:600;color:var(--accent);font-size:.9rem}
+footer{color:var(--mute);font-size:.85rem}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>数学Ⅱ 学習ポータル</h1>
+    <p>授業と自学で使うツールの置き場です。やりたいことに合わせて選んでください。</p>
+  </header>
+  <div class="filters" id="filters" role="group" aria-label="単元で絞り込む"></div>
+  <section>
+    <h2>使えるツール</h2>
+    <div class="grid" id="ready"></div>
+  </section>
+  <section id="soonSec">
+    <h2>準備中</h2>
+    <div class="grid" id="soon"></div>
+  </section>
+  <footer>ツールを追加するときは、このページの TOOLS に1件書き足します。</footer>
+</div>
+
+<script>
+/* ツールを足すときはここに1件追加する。
+   status: 'ready'（公開中）/ 'soon'（準備中）。url は ready のときだけ必要。 */
+const TOOLS=[
+  {title:'数学Ⅱ 自学ドリル',desc:'微分・積分・指数対数・三角関数・方程式をランダム出題で練習。ヒントと解説つき。',unit:['微分・積分','指数・対数','三角関数','方程式・式'],kind:'自学・演習',status:'ready',url:'drill.html'},
+  {title:'二次関数グラフ教室',desc:'係数をスライダーで動かして、頂点・軸・判別式の変化を確かめる。平方完成の過程も表示。',unit:['方程式・式'],kind:'授業・観察',status:'ready',url:'quadratic.html'},
+  {title:'三角関数グラフ探索',desc:'振幅・周期・位相を動かして、単位円とグラフの対応を見る。',unit:['三角関数'],kind:'授業・観察',status:'soon'},
+  {title:'接線と微分係数',desc:'点を動かすと接線の傾きが変わる様子を見て、導関数のイメージをつかむ。',unit:['微分・積分'],kind:'授業・観察',status:'soon'},
+  {title:'図形と方程式ドリル',desc:'直線・円の方程式、点と直線の距離を、ランダム出題で練習。',unit:['図形と方程式'],kind:'自学・演習',status:'soon'}
+];
+let cur='すべて';
+const units=['すべて',...new Set(TOOLS.flatMap(t=>t.unit))];
+const el=(h)=>{const d=document.createElement('div');d.innerHTML=h.trim();return d.firstChild};
+function card(t){
+  const tags=t.unit.map(u=>`<span class="tag">${u}</span>`).join('')+`<span class="tag kind">${t.kind}</span>`;
+  const body=`<h3>${t.title}</h3><p>${t.desc}</p><div class="meta">${tags}</div>`;
+  return t.status==='ready'
+    ?el(`<a class="card" href="${t.url}">${body}<span class="open">開く →</span></a>`)
+    :el(`<div class="card soon">${body}</div>`);
+}
+function render(){
+  const f=t=>cur==='すべて'||t.unit.includes(cur);
+  for(const [id,s] of [['ready','ready'],['soon','soon']]){
+    const box=document.getElementById(id);box.innerHTML='';
+    const list=TOOLS.filter(t=>t.status===s&&f(t));
+    list.forEach(t=>box.appendChild(card(t)));
+    box.parentElement.hidden=!list.length;
+  }
+}
+const fb=document.getElementById('filters');
+units.forEach(u=>{const b=document.createElement('button');b.className='chip';b.textContent=u;b.setAttribute('aria-pressed',u===cur);
+  b.onclick=()=>{cur=u;fb.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));render()};fb.appendChild(b)});
+render();
+</script>
+<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script></html>

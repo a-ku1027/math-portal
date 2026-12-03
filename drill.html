@@ -1,0 +1,221 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b6e63"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><title>数学Ⅱ 自学ドリル</title>
+<style>
+:root{--bg:#f5f6f2;--panel:#ffffff;--fg:#1f2a28;--mute:#62716d;--line:#d8dfdb;--accent:#0b6e63;--accent-fg:#ffffff;--ok:#1b7a3a;--okbg:#e3f3e8;--ng:#b3261e;--ngbg:#fbe9e7;--hint:#fff4d6;--hintfg:#5b4300;--font:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111816;--panel:#18221f;--fg:#e8efed;--mute:#97a8a3;--line:#2c3b37;--accent:#3ed0b8;--accent-fg:#0b1a17;--ok:#6fdc90;--okbg:#17301f;--ng:#ff9a8f;--ngbg:#3a1d1a;--hint:#3a3015;--hintfg:#f2d98a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111816;--panel:#18221f;--fg:#e8efed;--mute:#97a8a3;--line:#2c3b37;--accent:#3ed0b8;--accent-fg:#0b1a17;--ok:#6fdc90;--okbg:#17301f;--ng:#ff9a8f;--ngbg:#3a1d1a;--hint:#3a3015;--hintfg:#f2d98a;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.7;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:980px;margin:0 auto;display:grid;gap:16px}
+h1{font-size:1.4rem;margin:0}
+header p{margin:2px 0 0;color:var(--mute)}
+.units{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;cursor:pointer}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:999px;padding:5px 14px}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);font-weight:600}
+.main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:760px){.main{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+.panel h2{font-size:.8rem;letter-spacing:.08em;color:var(--mute);margin:0 0 10px;font-weight:600}
+.tag{display:inline-block;font-size:.8rem;color:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:0 8px;margin-bottom:8px}
+.q{font-size:1.2rem;line-height:1.9;margin:0 0 14px;overflow-wrap:anywhere}
+.q .m{font-family:var(--mono);white-space:nowrap}
+sup{font-size:.7em;line-height:0}
+.ans{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ans input{font:inherit;font-family:var(--mono);font-size:1.1rem;width:11em;max-width:100%;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+.btn{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:6px;padding:7px 14px}
+.btn.pri{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);font-weight:600}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fmt{color:var(--mute);font-size:.82rem;margin:6px 0 0}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:10px}
+.choices button{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:6px;padding:10px;font-family:var(--mono);font-size:1.05rem}
+.choices button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset;font-weight:700}
+.fb{margin-top:14px;padding:10px 12px;border-radius:6px;font-weight:600}
+.fb.ok{background:var(--okbg);color:var(--ok)}
+.fb.ng{background:var(--ngbg);color:var(--ng)}
+.hints{margin-top:12px;display:grid;gap:6px}
+.hint{background:var(--hint);color:var(--hintfg);border-radius:6px;padding:6px 12px;font-size:.92rem}
+.sol{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px;font-size:.95rem}
+.sol .step{margin:2px 0;overflow-wrap:anywhere}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.bar{display:grid;grid-template-columns:7.5em 1fr 4.5em;gap:8px;align-items:center;margin:8px 0;font-size:.9rem}
+.bar .t{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--accent)}
+.bar b{font-family:var(--mono);font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
+.sum{font-size:.9rem;color:var(--mute);margin:0 0 6px}
+.weak{margin:12px 0 0;font-size:.9rem}
+.reset{background:none;border:none;color:var(--mute);text-decoration:underline;padding:0;font-size:.82rem;margin-top:12px}
+</style>
+<a href="index.html" style="display:block;max-width:960px;margin:0 auto 8px;color:var(--accent);font-size:.9rem;text-decoration:none">&larr; ポータルへ戻る</a>
+
+<div class="wrap">
+  <header>
+    <h1>数学Ⅱ 自学ドリル</h1>
+    <p>単元を選んで解いてみよう。ヒントは必要になってから1つずつ開けます。問題は毎回ランダムに変わります。</p>
+  </header>
+  <div class="units" id="units" role="group" aria-label="単元"></div>
+  <div class="main">
+    <section class="panel" id="card" aria-live="polite"></section>
+    <section class="panel">
+      <h2>これまでの成績（この端末に保存）</h2>
+      <p class="sum" id="sum"></p>
+      <div id="bars"></div>
+      <p class="weak" id="weak"></p>
+      <button class="reset" id="reset">成績をリセット</button>
+    </section>
+  </div>
+</div>
+
+<script>
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[R(0,a.length-1)];
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const fr=(n,d=1)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d)||1;return{n:n/g,d:d/g}};
+const M=n=>n<0?'−'+(-n):''+n;
+const fs=f=>f.d===1?M(f.n):M(f.n)+'/'+f.d;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const m=s=>`<span class="m">${s}</span>`;
+function poly(cs,v='x'){ // coefficients, highest degree first
+  const n=cs.length-1;let s='';
+  cs.forEach((c,i)=>{if(!c)return;const e=n-i,a=Math.abs(c);
+    const co=(e>0&&a===1)?'':a;const vp=e===0?'':e===1?v:`${v}<sup>${e}</sup>`;
+    s+=(s===''?(c<0?'−':''):(c<0?' − ':' + '))+co+vp});
+  return s||'0';
+}
+const ev=(cs,x)=>cs.reduce((t,c)=>t*x+c,0);
+const deriv=cs=>cs.slice(0,-1).map((c,i)=>c*(cs.length-1-i));
+const step=s=>`<div class="step">${s}</div>`;
+
+const UNITS=['微分','積分','指数・対数','三角関数','方程式・式'];
+const GEN={
+'微分':[
+ ()=>{const f=[R(1,3),R(-6,6),R(-6,6),R(-6,6)],k=R(-2,3),d=deriv(f),v=ev(d,k);
+  return{q:`f(x) = ${m(poly(f))} のとき、f′(${m(M(k))}) の値を求めなさい。`,ans:fr(v),
+  hints:['x<sup>n</sup> を微分すると n·x<sup>n−1</sup>。定数項は微分すると 0 になります。','まず導関数 f′(x) を求めましょう。','f′(x) に x = '+M(k)+' を代入します。'],
+  sol:[`f′(x) = ${m(poly(d))}`,`f′(${M(k)}) = ${m(M(v))}`]}},
+ ()=>{let r1,r2;do{r1=R(-3,3);r2=R(-3,3)}while(r1>=r2||(r1+r2)%2);
+  const f=[1,-3*(r1+r2)/2,3*r1*r2,R(-5,5)],d=deriv(f),isMax=Math.random()<.5,x0=isMax?r1:r2,v=ev(f,x0);
+  return{q:`f(x) = ${m(poly(f))} の${isMax?'極大値':'極小値'}を求めなさい。`,ans:fr(v),
+  hints:['f′(x) = 0 となる x を求めます。','f′(x) = '+poly(d)+' を因数分解しましょう。','x³ の係数が正なので、f′(x) の符号は「＋ → − → ＋」と変わります。極大は左側、極小は右側の x です。'],
+  sol:[`f′(x) = ${m(poly(d))} = 3(x ${r1<0?'+ '+(-r1):r1>0?'− '+r1:''})(x ${r2<0?'+ '+(-r2):r2>0?'− '+r2:''})`.replace('(x )','x'),`x = ${M(r1)}, ${M(r2)} で f′(x) = 0。x = ${M(r1)} で極大、x = ${M(r2)} で極小。`,`${isMax?'極大値':'極小値'} f(${M(x0)}) = ${m(M(v))}`]}}
+],
+'積分':[
+ ()=>{const a=R(1,4),b=R(-4,4),c=R(-5,5);let lo=R(-2,2),hi=R(lo+1,3);
+  const v=fr(2*a*(hi**3-lo**3)+3*b*(hi**2-lo**2)+6*c*(hi-lo),6),f=[a,b,c];
+  return{q:`定積分 ${m(`∫<sub>${M(lo)}</sub><sup>${M(hi)}</sup> (${poly(f)}) dx`)} の値を求めなさい。`,ans:v,fmt:'分数は 7/3 のように入力',
+  hints:['x<sup>n</sup> の不定積分は x<sup>n+1</sup>/(n+1)。','原始関数 F(x) を求めましょう（積分定数は不要）。','F('+M(hi)+') − F('+M(lo)+') を計算します。'],
+  sol:[`F(x) = ${a}/3·x³ ${b<0?'−':'+'} ${Math.abs(b)}/2·x² ${c<0?'−':'+'} ${Math.abs(c)}x`,`F(${M(hi)}) − F(${M(lo)}) = ${m(fs(v))}`]}}
+],
+'指数・対数':[
+ ()=>{const a=pick([2,3,5]),i=R(1,3),j=R(1,3),p=pick([3,5,6,7]);
+  return{q:`${m(`log<sub>${a}</sub> ${p*a**i} + log<sub>${a}</sub> (${a**j}/${p})`)} の値を求めなさい。`,ans:fr(i+j),
+  hints:['log<sub>a</sub>M + log<sub>a</sub>N = log<sub>a</sub>(MN)','2つの真数をかけ算してみましょう。','結果が a の何乗になるかを考えます。log<sub>a</sub>a<sup>k</sup> = k。'],
+  sol:[`${m(`log<sub>${a}</sub>(${p*a**i} × ${a**j}/${p}) = log<sub>${a}</sub> ${a**(i+j)}`)}`,`${a}<sup>${i+j}</sup> = ${a**(i+j)} なので、答えは ${m(i+j)}`]}},
+ ()=>{const a=pick([2,3]),mm=pick([2,3]),x0=R(-2,3),n=R(-3,3),t=mm*x0+n,rhs=t>=0?`${a**t}`:`1/${a**(-t)}`;
+  return{q:`方程式 ${m(`${a}<sup>${mm}x ${n<0?'−':'+'} ${Math.abs(n)}</sup> = ${rhs}`.replace(' + 0','').replace(' − 0',''))} を解きなさい。`,ans:fr(x0),fmt:'整数で入力',
+  hints:['両辺を同じ底 '+a+' の累乗にそろえます。','右辺 = '+a+'<sup>'+t+'</sup>','指数どうしを等しいとおいて、1次方程式を解きます。'],
+  sol:[`右辺 = ${m(`${a}<sup>${t}</sup>`)} なので ${m(`${mm}x ${n<0?'−':'+'} ${Math.abs(n)} = ${M(t)}`)}`,`x = ${m(M(x0))}`]}}
+],
+'三角関数':[
+ ()=>{const deg=pick([30,45,60,90,120,135,150,210,225,240,270,300,315,330]),f=fr(deg,180);
+  return{q:`${m(deg+'°')} を弧度法で表すと、π の何倍ですか。（π の係数を答えなさい）`,ans:f,fmt:'分数は 5/6 のように入力。例：5π/6 なら 5/6',
+  hints:['180° = π ラジアン。','1° = π/180 ラジアン。','角度 × π/180 を約分します。'],
+  sol:[`${deg}° = ${deg} × π/180 = ${m(fs(f)+'π')}`]}},
+ ()=>{const fn=pick(['sin','cos','tan']),deg=pick([0,30,45,60,90,120,135,150,180,210,225,240,270,300,315,330]),r=deg*Math.PI/180;
+  if(fn==='tan'&&Math.abs(Math.cos(r))<1e-9)return null;
+  const v=fn==='sin'?Math.sin(r):fn==='cos'?Math.cos(r):Math.tan(r);
+  const base=[['0',0],['1/2',.5],['√2/2',Math.SQRT1_2],['√3/2',Math.sqrt(3)/2],['1',1],['√3/3',1/Math.sqrt(3)],['√3',Math.sqrt(3)]];
+  const all=[];base.forEach(([s,x])=>{all.push([s,x]);if(x)all.push(['−'+s,-x])});
+  const ci=all.findIndex(([,x])=>Math.abs(x-v)<1e-6);if(ci<0)return null;
+  const others=shuffle(all.filter((_,i)=>i!==ci)).slice(0,3),opts=shuffle([all[ci],...others]);
+  return{q:`${m(fn+' '+deg+'°')} の値を選びなさい。`,choices:opts.map(o=>o[0]),idx:opts.findIndex(o=>o===all[ci]),ansText:all[ci][0],
+  hints:['単位円上で、角 θ の動径と円の交点が (cosθ, sinθ) です。','tanθ = sinθ ÷ cosθ。','30°・45°・60° の値を基準にして、象限で符号を決めます。'],
+  sol:[`${m(fn+' '+deg+'° = '+all[ci][0])}`,'単位円で角度の位置を確認しよう。']}}
+],
+'方程式・式':[
+ ()=>{const s=R(-6,6),t=R(-8,8),k=R(0,2);
+  if(k===0)return{q:`2次方程式 ${m(poly([1,-s,t])+' = 0')} の2解を α, β とするとき、α²+β² の値を求めなさい。`,ans:fr(s*s-2*t),
+   hints:['解と係数の関係：α+β = −(xの係数)、αβ = 定数項。','α²+β² = (α+β)² − 2αβ','先に α+β と αβ の値を求めましょう。'],sol:[`α+β = ${M(s)}, αβ = ${M(t)}`,`α²+β² = (${M(s)})² − 2·(${M(t)}) = ${m(M(s*s-2*t))}`]};
+  if(k===1)return{q:`2次方程式 ${m(poly([1,-s,t])+' = 0')} の2解を α, β とするとき、α³+β³ の値を求めなさい。`,ans:fr(s**3-3*s*t),
+   hints:['α³+β³ = (α+β)³ − 3αβ(α+β)','解と係数の関係で α+β と αβ を求めます。','値を代入して計算します。'],sol:[`α+β = ${M(s)}, αβ = ${M(t)}`,`α³+β³ = (${M(s)})³ − 3·(${M(t)})·(${M(s)}) = ${m(M(s**3-3*s*t))}`]};
+  const tt=t===0?3:t;
+  return{q:`2次方程式 ${m(poly([1,-s,tt])+' = 0')} の2解を α, β とするとき、1/α + 1/β の値を求めなさい。`,ans:fr(s,tt),fmt:'分数は 3/2 のように入力',
+   hints:['1/α + 1/β = (α+β)/(αβ) と通分します。','解と係数の関係で α+β と αβ を求めます。','値を代入します。'],sol:[`α+β = ${M(s)}, αβ = ${M(tt)}`,`1/α + 1/β = (α+β)/(αβ) = ${m(fs(fr(s,tt)))}`]}},
+ ()=>{const f=[1,R(-4,4),R(-4,4),R(-6,6)],k=pick([-3,-2,-1,1,2,3]),v=ev(f,k);
+  return{q:`整式 P(x) = ${m(poly(f))} を x ${k<0?'+':'−'} ${Math.abs(k)} で割ったときの余りを求めなさい。`,ans:fr(v),
+  hints:['剰余の定理：P(x) を x − k で割った余りは P(k)。','割る式 = 0 となる x の値を求めます。','その値を P(x) に代入します。'],
+  sol:[`x ${k<0?'+':'−'} ${Math.abs(k)} = 0 より x = ${M(k)}`,`P(${M(k)}) = ${m(M(v))}`]}}
+]};
+// 最後の問題は a を含む形で組み直す（因数定理）
+GEN['方程式・式'].push(()=>{const k=pick([-2,-1,1,2]),a=R(-4,4),c=R(-4,4),d=-(k**3+a*k*k+c*k);
+  const str=poly([1,0,c,d]).replace('x<sup>3</sup>','x<sup>3</sup> + a x<sup>2</sup>');
+  return{q:`整式 P(x) = ${m(str)} について、x ${k<0?'+':'−'} ${Math.abs(k)} が P(x) の因数となるような ${m('a')} の値を求めなさい。`,ans:fr(a),fmt:'整数で入力',
+  hints:['因数定理：x − k が因数 ⇔ P(k) = 0','P('+M(k)+') = 0 を a についての方程式として立てます。','a を含む1次方程式を解きましょう。'],
+  sol:[`P(${M(k)}) = 0 より ${M(k**3)} + a·${k*k} ${c*k<0?'−':'+'} ${Math.abs(c*k)} ${d<0?'−':'+'} ${Math.abs(d)} = 0`,`a = ${m(M(a))}`]}});
+
+// ---- state ----
+let unit='全単元',cur=null,hi=0,sel=null,wrong=0,done=false,stats={};
+try{stats=JSON.parse(localStorage.getItem('m2drill')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('m2drill',JSON.stringify(stats))}catch(e){}};
+const st=u=>stats[u]||(stats[u]={n:0,ok:0});
+
+function make(){
+  const u=unit==='全単元'?pick(UNITS):unit;
+  let p=null;for(let i=0;i<30&&!p;i++){const g=pick(GEN[u]);try{p=g()}catch(e){p=null}}
+  p.unit=u;cur=p;hi=0;sel=null;wrong=0;done=false;render();
+}
+function record(ok){const s=st(cur.unit);s.n++;if(ok)s.ok++;save();renderStats()}
+
+function render(){
+  const p=cur,c=document.getElementById('card');
+  let h=`<span class="tag">${p.unit}</span><p class="q">${p.q}</p>`;
+  if(p.choices){h+=`<div class="choices">${p.choices.map((t,i)=>`<button data-i="${i}" aria-pressed="${sel===i}" ${done?'disabled':''}>${t}</button>`).join('')}</div>`}
+  else h+=`<div class="ans"><label for="inp" style="color:var(--mute)">答え</label><input id="inp" autocomplete="off" inputmode="text" ${done?'disabled':''}><button class="btn pri" id="chk" ${done?'disabled':''}>判定</button></div><p class="fmt">${p.fmt||'整数で入力（負の数は -3 のように）'}</p>`;
+  if(p.choices)h+=`<button class="btn pri" id="chk" ${done?'disabled':''}>判定</button>`;
+  h+=`<div id="fb"></div>`;
+  h+=`<div class="hints">${p.hints.slice(0,hi).map((t,i)=>`<div class="hint"><b>ヒント${i+1}</b>　${t}</div>`).join('')}</div>`;
+  h+=`<div class="row"><button class="btn" id="hb" ${hi>=p.hints.length||done?'disabled':''}>ヒントを見る（${hi}/${p.hints.length}）</button><button class="btn" id="sb">${done?'解説を見る':'答えと解説を見る'}</button><button class="btn pri" id="nb">次の問題</button></div><div id="sol"></div>`;
+  c.innerHTML=h;
+  c.querySelectorAll('.choices button').forEach(b=>b.onclick=()=>{sel=+b.dataset.i;c.querySelectorAll('.choices button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  document.getElementById('chk').onclick=check;
+  const inp=document.getElementById('inp');if(inp){inp.addEventListener('keydown',e=>{if(e.key==='Enter')check()});inp.focus()}
+  document.getElementById('hb').onclick=()=>{const v=inp?inp.value:'';hi++;render();const n=document.getElementById('inp');if(n){n.value=v;n.focus()}};
+  document.getElementById('sb').onclick=showSol;
+  document.getElementById('nb').onclick=make;
+}
+function fb(ok,msg){const f=document.getElementById('fb');f.innerHTML=`<div class="fb ${ok?'ok':'ng'}">${msg}</div>`}
+function parse(s){s=s.replace(/[−ー－]/g,'-').replace(/[０-９]/g,d=>String.fromCharCode(d.charCodeAt(0)-65248)).replace(/[／]/g,'/').replace(/\s/g,'');
+  let r=s.match(/^(-?\d+)\/(-?\d+)$/);if(r)return+r[2]?+r[1]/+r[2]:NaN;
+  return /^-?\d*\.?\d+$/.test(s)?parseFloat(s):NaN}
+function check(){
+  if(done)return;const p=cur;let ok;
+  if(p.choices){if(sel===null){fb(false,'選択肢を選んでください。');return}ok=sel===p.idx}
+  else{const v=parse(document.getElementById('inp').value);if(isNaN(v)){fb(false,'数で入力してください。分数は 3/2 のように書きます。');return}ok=Math.abs(v-p.ans.n/p.ans.d)<1e-6}
+  if(wrong===0)record(ok);
+  if(ok){done=true;fb(true,'正解！'+(wrong===0&&hi===0?' ヒントなしで解けました。':''));render0();showSol()}
+  else{wrong++;fb(false,wrong>1?'まだ違います。ヒントを見るか、解説を確認しましょう。':'おしい、もう一度考えてみよう。')}
+}
+function render0(){document.getElementById('chk').disabled=true;const i=document.getElementById('inp');if(i)i.disabled=true;document.querySelectorAll('.choices button').forEach(b=>b.disabled=true);document.getElementById('hb').disabled=true;document.getElementById('sb').textContent='解説を見る'}
+function showSol(){
+  const p=cur;if(!done&&wrong===0)record(false);
+  const a=p.choices?p.ansText:fs(p.ans);
+  document.getElementById('sol').innerHTML=`<div class="sol"><b>答え：${m(a)}</b>${p.sol.map(step).join('')}</div>`;
+  if(!done){done=true;render0();}
+}
+function renderStats(){
+  let tn=0,to=0;
+  document.getElementById('bars').innerHTML=UNITS.map(u=>{const s=st(u);tn+=s.n;to+=s.ok;const r=s.n?Math.round(s.ok/s.n*100):0;
+    return `<div class="bar"><span>${u}</span><div class="t"><i style="width:${r}%"></i></div><b>${s.n?s.ok+'/'+s.n:'—'}</b></div>`}).join('');
+  document.getElementById('sum').textContent=tn?`合計 ${tn} 問に挑戦、${to} 問が初回正解（${Math.round(to/tn*100)}%）`:'まだ記録がありません。';
+  const w=UNITS.filter(u=>st(u).n>=3).sort((a,b)=>st(a).ok/st(a).n-st(b).ok/st(b).n)[0];
+  document.getElementById('weak').textContent=w&&st(w).ok/st(w).n<.7?`復習のおすすめ：${w}`:'';
+}
+const ub=document.getElementById('units');
+['全単元',...UNITS].forEach(u=>{const b=document.createElement('button');b.className='chip';b.textContent=u;b.setAttribute('aria-pressed',u===unit);
+  b.onclick=()=>{unit=u;ub.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));make()};ub.appendChild(b)});
+let armed=false;
+document.getElementById('reset').onclick=e=>{if(!armed){armed=true;e.target.textContent='もう一度押すとリセットします';setTimeout(()=>{armed=false;e.target.textContent='成績をリセット'},3000);return}
+  stats={};save();armed=false;e.target.textContent='成績をリセット';renderStats()};
+renderStats();make();
+</script>
+
+<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script></html>

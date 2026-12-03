@@ -1,0 +1,183 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b6e63"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><title>二次関数グラフ教室</title>
+<style>
+:root{--bg:#f6f8f7;--panel:#ffffff;--fg:#1c2a26;--mute:#5d6e68;--line:#d5dedb;--grid:#e3e9e7;--axis:#51615b;--curve:#0b7a6b;--accent:#d9480f;--pt:#1c5fd4;--font:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101816;--panel:#17221f;--fg:#e6efec;--mute:#93a69f;--line:#2b3b36;--grid:#22302c;--axis:#9fb2ab;--curve:#3ed0b8;--accent:#ff9a62;--pt:#7fb0ff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101816;--panel:#17221f;--fg:#e6efec;--mute:#93a69f;--line:#2b3b36;--grid:#22302c;--axis:#9fb2ab;--curve:#3ed0b8;--accent:#ff9a62;--pt:#7fb0ff;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.6;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1040px;margin:0 auto;display:grid;gap:16px}
+h1{font-size:1.4rem;margin:0;text-wrap:balance}
+header p{margin:2px 0 0;color:var(--mute)}
+.main{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:760px){.main{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px}
+.panel h2{font-size:.8rem;letter-spacing:.08em;color:var(--mute);margin:0 0 10px;font-weight:600}
+canvas{width:100%;aspect-ratio:1/1;display:block;touch-action:none;border-radius:4px}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button,.presets button,.tog{font:inherit;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:6px;padding:6px 10px;cursor:pointer}
+.tabs button{flex:1}
+.tabs button[aria-pressed="true"]{background:var(--curve);color:var(--bg);border-color:var(--curve);font-weight:600}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.eq{font-family:var(--mono);font-size:1.15rem;padding:10px 12px;background:var(--bg);border-radius:6px;margin-bottom:12px;overflow-x:auto;white-space:nowrap}
+.row{display:grid;grid-template-columns:2.2em 1fr 3.6em;align-items:center;gap:8px;margin:6px 0}
+.row label{font-family:var(--mono);font-weight:600}
+.row output{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--curve)}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px}
+dt{color:var(--mute)}
+dd{margin:0;font-family:var(--mono);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.presets button{font-size:.85rem}
+.note{color:var(--mute);font-size:.85rem;margin:10px 0 0}
+.tog{display:flex;align-items:center;gap:8px;margin-top:10px;width:100%}
+</style>
+<a href="index.html" style="display:block;max-width:960px;margin:0 auto 8px;color:var(--accent);font-size:.9rem;text-decoration:none">&larr; ポータルへ戻る</a>
+
+<div class="wrap">
+  <header>
+    <h1>二次関数グラフ教室</h1>
+    <p>スライダーを動かして、グラフの形と位置がどう変わるかを観察しよう。グラフ上の青い点（頂点）はドラッグでも動かせます。</p>
+  </header>
+  <div class="main">
+    <section class="panel" aria-label="グラフ">
+      <canvas id="cv" width="760" height="760"></canvas>
+    </section>
+    <div style="display:grid;gap:16px;min-width:0">
+      <section class="panel">
+        <h2>式を選ぶ</h2>
+        <div class="tabs">
+          <button id="tabV" aria-pressed="true">頂点形</button>
+          <button id="tabG" aria-pressed="false">一般形</button>
+        </div>
+        <div class="eq" id="eq"></div>
+        <div id="sliders"></div>
+        <div class="presets" id="presets"></div>
+        <button class="tog" id="tgSq"><input type="checkbox" id="ckSq" tabindex="-1"> 平方完成の過程を表示</button>
+      </section>
+      <section class="panel">
+        <h2>グラフの情報</h2>
+        <dl id="info"></dl>
+        <p class="note" id="sq"></p>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+const S={mode:'V',a:1,p:2,q:-1,b:-4,c:3};
+const defs={V:[['a',-5,5,.5],['p',-6,6,.5],['q',-8,8,.5]],G:[['a',-5,5,.5],['b',-12,12,1],['c',-10,10,1]]};
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const R=3.4,VIEW=10; // x,y range -10..10
+const fmt=n=>{const r=Math.round(n*100)/100;return (Object.is(r,-0)?0:r).toString().replace('-','−')};
+const sgn=(n,first)=>{const s=fmt(Math.abs(n));return first?(n<0?'−':'')+s:(n<0?' − ':' + ')+s};
+// canonical a,b,c from state
+function abc(){return S.mode==='V'?{a:S.a,b:-2*S.a*S.p,c:S.a*S.p*S.p+S.q}:{a:S.a,b:S.b,c:S.c}}
+function vertex(){const{a,b,c}=abc();const p=-b/(2*a||1e-9);return{p,q:a*p*p+b*p+c}}
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function coef(a){return a===1?'':a===-1?'−':fmt(a)}
+
+function sliders(){
+  const box=document.getElementById('sliders');box.innerHTML='';
+  defs[S.mode].forEach(([k,mn,mx,st])=>{
+    const r=document.createElement('div');r.className='row';
+    r.innerHTML=`<label for="s_${k}">${k}</label><input type="range" id="s_${k}" min="${mn}" max="${mx}" step="${st}" value="${S[k]}"><output id="o_${k}"></output>`;
+    box.appendChild(r);
+    r.querySelector('input').addEventListener('input',e=>{S[k]=+e.target.value;if(k==='a'&&S.a===0){S.a=.5;e.target.value=.5}update()});
+  });
+}
+const presets={V:[['y = x²',{a:1,p:0,q:0}],['下に開く',{a:-1,p:0,q:2}],['右に3',{a:1,p:3,q:0}],['幅がせまい',{a:3,p:0,q:0}],['頂点が原点より下',{a:1,p:1,q:-4}]],
+ G:[['x軸と2点で交わる',{a:1,b:-2,c:-3}],['x軸に接する',{a:1,b:-4,c:4}],['x軸と交わらない',{a:1,b:2,c:3}],['上に凸',{a:-1,b:2,c:3}]]};
+function presetBtns(){
+  const box=document.getElementById('presets');box.innerHTML='';
+  presets[S.mode].forEach(([n,v])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{Object.assign(S,v);sliders();update()};box.appendChild(b)});
+}
+
+function update(){
+  const {a,b,c}=abc(), v=vertex();
+  defs[S.mode].forEach(([k])=>{document.getElementById('o_'+k).textContent=fmt(S[k]);document.getElementById('s_'+k).value=S[k]});
+  const eq=document.getElementById('eq');
+  eq.textContent=S.mode==='V'
+    ?`y = ${coef(S.a)}(x${S.p<0?' + '+fmt(-S.p):S.p>0?' − '+fmt(S.p):''})²${S.q?sgn(S.q):''}`.replace('(x)²','x²')
+    :`y = ${coef(S.a)}x²${b?sgn(b)+'x':''}${c?sgn(c):''}`;
+  const D=b*b-4*a*c;
+  let roots;
+  if(D>1e-9){const s=Math.sqrt(D);roots=`x = ${fmt((-b-s)/(2*a))}, ${fmt((-b+s)/(2*a))}（2点）`}
+  else if(Math.abs(D)<=1e-9)roots=`x = ${fmt(-b/(2*a))}（接する）`;
+  else roots='なし（交わらない）';
+  document.getElementById('info').innerHTML=
+   `<dt>開く向き</dt><dd>${a>0?'下に凸（上に開く）':'上に凸（下に開く）'}</dd>
+    <dt>頂点</dt><dd>(${fmt(v.p)}, ${fmt(v.q)})</dd>
+    <dt>軸</dt><dd>x = ${fmt(v.p)}</dd>
+    <dt>y切片</dt><dd>${fmt(c)}</dd>
+    <dt>判別式 D</dt><dd>${fmt(D)} ${D>1e-9?'(> 0)':Math.abs(D)<=1e-9?'(= 0)':'(< 0)'}</dd>
+    <dt>x軸との交点</dt><dd>${roots}</dd>`;
+  const sq=document.getElementById('sq');
+  if(document.getElementById('ckSq').checked){
+    const h=b/(2*a);
+    sq.innerHTML=`y = ${coef(a)}(x² ${b/a<0?'−':'+'} ${fmt(Math.abs(b/a))}x)${c?sgn(c):''}<br>
+    　= ${coef(a)}(x ${h<0?'−':'+'} ${fmt(Math.abs(h))})² ${sgn(c-a*h*h)}<br>
+    よって頂点は (${fmt(v.p)}, ${fmt(v.q)})`;sq.style.color='var(--fg)';
+  }else{sq.textContent='「平方完成の過程を表示」で、一般形から頂点形への変形が見られます。';sq.style.color=''}
+  draw();
+}
+
+const toPx=(x,y)=>[(x+VIEW)/(2*VIEW)*cv.width,(VIEW-y)/(2*VIEW)*cv.height];
+function draw(){
+  const W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);
+  ctx.fillStyle=css('--panel');ctx.fillRect(0,0,W,H);
+  ctx.font='20px '+css('--mono');ctx.textAlign='center';ctx.textBaseline='top';
+  for(let i=-VIEW;i<=VIEW;i++){
+    ctx.strokeStyle=i===0?css('--axis'):css('--grid');ctx.lineWidth=i===0?3:1.5;
+    let [x]=toPx(i,0);ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();
+    let [,y]=toPx(0,i);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();
+  }
+  ctx.fillStyle=css('--mute');
+  for(let i=-VIEW+2;i<VIEW;i+=2){if(!i)continue;
+    const [x,y0]=toPx(i,0);ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(fmt(i),x,y0+6);
+    const [x0,y]=toPx(0,i);ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillText(fmt(i),x0-8,y);}
+  const {a,b,c}=abc(),v=vertex();
+  // axis of symmetry
+  ctx.setLineDash([10,8]);ctx.strokeStyle=css('--accent');ctx.lineWidth=2;
+  const [ax]=toPx(v.p,0);ctx.beginPath();ctx.moveTo(ax,0);ctx.lineTo(ax,H);ctx.stroke();ctx.setLineDash([]);
+  // curve
+  ctx.strokeStyle=css('--curve');ctx.lineWidth=4;ctx.lineJoin='round';ctx.beginPath();
+  let started=false;
+  for(let px=0;px<=W;px+=2){const x=px/W*2*VIEW-VIEW,y=a*x*x+b*x+c,[,py]=toPx(x,y);
+    if(py<-2000||py>H+2000){started=false;continue}
+    if(!started){ctx.moveTo(px,py);started=true}else ctx.lineTo(px,py)}
+  ctx.stroke();
+  // roots
+  const D=b*b-4*a*c;
+  if(D>=0){[(-b-Math.sqrt(D))/(2*a),(-b+Math.sqrt(D))/(2*a)].forEach(x=>{const [px,py]=toPx(x,0);dot(px,py,7,css('--accent'))})}
+  const [yx,yy]=toPx(0,c);dot(yx,yy,6,css('--mute'));
+  const [vx,vy]=toPx(v.p,v.q);dot(vx,vy,11,css('--pt'));
+}
+function dot(x,y,r,col){if(y<-50||y>cv.height+50)return;ctx.fillStyle=col;ctx.strokeStyle=css('--panel');ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.stroke()}
+
+// drag vertex
+let drag=false;
+function pos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*2*VIEW-VIEW,VIEW-(e.clientY-r.top)/r.height*2*VIEW]}
+cv.addEventListener('pointerdown',e=>{const[x,y]=pos(e),v=vertex();if(Math.hypot(x-v.p,y-v.q)<1.2){drag=true;cv.setPointerCapture(e.pointerId)}});
+cv.addEventListener('pointermove',e=>{if(!drag)return;let[x,y]=pos(e);x=Math.round(x*2)/2;y=Math.round(y*2)/2;
+  if(S.mode==='V'){S.p=Math.max(-6,Math.min(6,x));S.q=Math.max(-8,Math.min(8,y))}
+  else{const a=S.a;S.b=Math.max(-12,Math.min(12,Math.round(-2*a*x)));const v=y-(-a*x*x*0);S.c=Math.max(-10,Math.min(10,Math.round(y+a*x*x)))}
+  sliders();update()});
+cv.addEventListener('pointerup',()=>drag=false);
+
+function setMode(m){
+  if(m===S.mode)return;
+  if(m==='G'){const k=abc();S.b=Math.max(-12,Math.min(12,Math.round(k.b)));S.c=Math.max(-10,Math.min(10,Math.round(k.c)))}
+  else{const v=vertex();S.p=Math.max(-6,Math.min(6,Math.round(v.p*2)/2));S.q=Math.max(-8,Math.min(8,Math.round(v.q*2)/2))}
+  S.mode=m;
+  document.getElementById('tabV').setAttribute('aria-pressed',m==='V');
+  document.getElementById('tabG').setAttribute('aria-pressed',m==='G');
+  sliders();presetBtns();update();
+}
+document.getElementById('tabV').onclick=()=>setMode('V');
+document.getElementById('tabG').onclick=()=>setMode('G');
+document.getElementById('tgSq').onclick=()=>{const c=document.getElementById('ckSq');c.checked=!c.checked;update()};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
+new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+sliders();presetBtns();update();
+</script>
+<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script></html>
